@@ -8,7 +8,9 @@ import {
   PriorityOutputSchema,
   type PriorityOutput,
   type Task,
+  type MemoryProfile,
 } from "@/lib/ai/types";
+import { memoryToPrompt } from "@/lib/ai/memory-context";
 
 const SYSTEM = `너는 ADHD 사용자의 행동 개시를 돕는 Priority Agent다.
 주어진 Task 목록과 지금까지의 진행 기록을 보고, "지금 딱 하나만" 시작할 행동을 고른다.
@@ -23,12 +25,13 @@ const SYSTEM = `너는 ADHD 사용자의 행동 개시를 돕는 Priority Agent�
 export async function runPriority(
   tasks: Task[],
   completedTaskIds: string[],
+  memory?: MemoryProfile | null,
 ): Promise<PriorityOutput> {
   const remaining = tasks.filter((t) => !completedTaskIds.includes(t.id));
   const target = remaining.find((t) => t.difficulty === "easy") ?? remaining[0];
 
   return callAgent({
-    system: SYSTEM,
+    system: SYSTEM + memoryToPrompt(memory),
     user: JSON.stringify({ tasks, completedTaskIds }, null, 2),
     schema: PriorityOutputSchema,
     schemaName: "priority_output",

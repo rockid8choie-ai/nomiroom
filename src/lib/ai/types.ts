@@ -76,6 +76,70 @@ export const ReflectionOutputSchema = z.object({
 export type ReflectionOutput = z.infer<typeof ReflectionOutputSchema>;
 
 /* ────────────────────────────────────────────
+ * ⑤ Scheduler Agent — 두루뭉술한 말 → 일정(event) + 할 일(task) 분류
+ *    "화요일 3시 회의 있고, 포트폴리오도 급한데..." 같은
+ *    브레인덤프(채팅/음성)를 구조화한다.
+ * ──────────────────────────────────────────── */
+export const EVENT_CATEGORIES = [
+  "Amber", "Coral", "Lavender", "Olive", "Plum",
+  "Rose", "Sage", "Sky", "Slate", "Teal",
+] as const;
+
+export const ParsedEventSchema = z.object({
+  title: z.string().describe("일정 제목"),
+  date: z.string().describe("YYYY-MM-DD (상대 날짜는 오늘 기준으로 변환)"),
+  time: z.string().nullable().describe("HH:MM, 시간 미지정이면 null"),
+  category: z.enum(EVENT_CATEGORIES).describe("일정 색 카테고리"),
+});
+export type ParsedEvent = z.infer<typeof ParsedEventSchema>;
+
+export const ParsedTaskSchema = z.object({
+  title: z.string().describe("할 일 제목 (동사로 시작)"),
+  urgent: z.boolean().describe("긴급함 — 시급성 신호('급해','오늘까지','마감')"),
+  important: z.boolean().describe("중요함 — 목표·성장·건강과 연결"),
+  reason: z.string().describe("왜 그렇게 분류했는지 1문장 (따뜻하게)"),
+  suggestion: z.string().describe("지금 어떻게 시작하면 좋을지 1문장"),
+  minutes: z.number().int().describe("예상 소요 시간(분), 모르면 25"),
+});
+export type ParsedTask = z.infer<typeof ParsedTaskSchema>;
+
+export const SchedulerOutputSchema = z.object({
+  events: z.array(ParsedEventSchema).describe("날짜·시간이 정해진 일정"),
+  tasks: z.array(ParsedTaskSchema).describe("시간이 정해지지 않은 실행 항목"),
+});
+export type SchedulerOutput = z.infer<typeof SchedulerOutputSchema>;
+
+/* ────────────────────────────────────────────
+ * ⑥ Eisenhower Agent — 할 일 목록 → 긴급/중요 매트릭스 분석
+ * ──────────────────────────────────────────── */
+export const EisenhowerItemSchema = z.object({
+  id: z.string().describe("분석 대상 할 일의 id"),
+  urgent: z.boolean(),
+  important: z.boolean(),
+  reason: z.string().describe("분류 근거 1문장 (ADHD 사용자에게 따뜻하게)"),
+  suggestion: z.string().describe("지금 어떻게 시작하면 좋을지 1문장"),
+});
+export type EisenhowerItem = z.infer<typeof EisenhowerItemSchema>;
+
+export const EisenhowerOutputSchema = z.object({
+  items: z.array(EisenhowerItemSchema),
+});
+export type EisenhowerOutput = z.infer<typeof EisenhowerOutputSchema>;
+
+/* ────────────────────────────────────────────
+ * 개인 실행 메모리 (P0-1)
+ * 클라이언트가 축적한 실행 데이터 요약. 매 Agent 호출에 주입되어
+ * "쓸수록 나를 아는" 개인화를 만든다. (없으면 신규 사용자)
+ * ──────────────────────────────────────────── */
+export interface MemoryProfile {
+  bestHours: string; // 예: "오전 10~11시"
+  avgFocusMinutes: number; // 평균 집중 지속 시간
+  completionRate: number; // 최근 완료율 (0~1)
+  mostPostponed: string; // 자주 미루는 작업 유형
+  totalCompleted: number; // 누적 완료 수
+}
+
+/* ────────────────────────────────────────────
  * AI Companion 「노미」 상태
  * ──────────────────────────────────────────── */
 export type NomiMood = "happy" | "excited" | "neutral" | "sleepy" | "sad";

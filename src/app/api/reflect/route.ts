@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: "logs 배열이 필요합니다.", issues: parsed.error.issues }, { status: 400 });
     }
-    const result = await runReflection(parsed.data);
+    const result = await runReflection(parsed.data, body?.memory ?? null);
     return NextResponse.json({ ...result, mock: IS_MOCK });
   } catch (e) {
     console.error("[/api/reflect]", e);

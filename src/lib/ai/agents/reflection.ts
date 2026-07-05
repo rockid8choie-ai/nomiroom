@@ -8,7 +8,9 @@ import {
   ReflectionOutputSchema,
   type ReflectionOutput,
   type ActivityLog,
+  type MemoryProfile,
 } from "@/lib/ai/types";
+import { memoryToPrompt } from "@/lib/ai/memory-context";
 
 const SYSTEM = `너는 ADHD 사용자의 행동 패턴을 분석하는 Reflection Agent다.
 주어진 집계 통계와 로그를 바탕으로, 사용자가 자신의 실행 패턴을 이해하도록 돕는다.
@@ -31,11 +33,14 @@ function aggregate(logs: ActivityLog[]) {
   };
 }
 
-export async function runReflection(logs: ActivityLog[]): Promise<ReflectionOutput> {
+export async function runReflection(
+  logs: ActivityLog[],
+  memory?: MemoryProfile | null,
+): Promise<ReflectionOutput> {
   const stats = aggregate(logs);
 
   return callAgent({
-    system: SYSTEM,
+    system: SYSTEM + memoryToPrompt(memory),
     user: JSON.stringify({ stats, logs }, null, 2),
     schema: ReflectionOutputSchema,
     schemaName: "reflection_output",

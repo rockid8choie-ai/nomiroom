@@ -11,13 +11,17 @@ import { runPlanner } from "@/lib/ai/agents/planner";
 import { runPriority } from "@/lib/ai/agents/priority";
 import { runCoach } from "@/lib/ai/agents/coach";
 import { runReflection } from "@/lib/ai/agents/reflection";
-import type { NomiState, NomiMood, ActivityLog } from "@/lib/ai/types";
+import { runScheduler } from "@/lib/ai/agents/scheduler";
+import { runEisenhower } from "@/lib/ai/agents/eisenhower";
+import type { NomiState, NomiMood, ActivityLog, MemoryProfile } from "@/lib/ai/types";
 
 export const agents = {
   planner: runPlanner,
   priority: runPriority,
   coach: runCoach,
   reflection: runReflection,
+  scheduler: runScheduler,
+  eisenhower: runEisenhower,
 };
 
 /* ── 노미 상태 전이 규칙 ───────────────────────────── */
@@ -58,15 +62,17 @@ export interface LoopResult {
 /**
  * 목표 하나를 받아 Planner → Priority까지 한 번에 수행.
  * (Coach/Reflection은 각각 이벤트/스케줄로 트리거되므로 루프 외부에서 호출)
+ * memory: 개인 실행 메모리 (P0-1) — 있으면 두 Agent 모두의 판단에 주입된다.
  */
 export async function runExecutionLoop(
   goal: string,
   completedTaskIds: string[] = [],
+  memory?: MemoryProfile | null,
 ): Promise<LoopResult> {
-  const plan = await runPlanner(goal);
-  const nextAction = await runPriority(plan.tasks, completedTaskIds);
+  const plan = await runPlanner(goal, memory);
+  const nextAction = await runPriority(plan.tasks, completedTaskIds, memory);
   return { plan, nextAction };
 }
 
-export { runReflection, runCoach };
+export { runReflection, runCoach, runScheduler, runEisenhower };
 export type { ActivityLog };

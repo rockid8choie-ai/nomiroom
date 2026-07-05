@@ -4,7 +4,8 @@
  * ADHD 사용자를 위해 각 Task는 작고, 시작 난이도가 명시되어야 한다.
  */
 import { callAgent } from "@/lib/ai/openai";
-import { PlannerOutputSchema, type PlannerOutput } from "@/lib/ai/types";
+import { PlannerOutputSchema, type PlannerOutput, type MemoryProfile } from "@/lib/ai/types";
+import { memoryToPrompt } from "@/lib/ai/memory-context";
 
 const SYSTEM = `너는 ADHD 사용자의 실행 기능(Executive Function)을 돕는 Planner Agent다.
 사용자가 입력한 목표를 "지금 당장 시작할 수 있는" 작은 행동 단위(Task)로 분해하라.
@@ -16,9 +17,12 @@ const SYSTEM = `너는 ADHD 사용자의 실행 기능(Executive Function)을 �
 - difficulty(easy/medium/hard)는 "시작하는 데 드는 심리적 장벽" 기준으로 판단.
 - 한국어로 작성.`;
 
-export async function runPlanner(goal: string): Promise<PlannerOutput> {
+export async function runPlanner(
+  goal: string,
+  memory?: MemoryProfile | null,
+): Promise<PlannerOutput> {
   return callAgent({
-    system: SYSTEM,
+    system: SYSTEM + memoryToPrompt(memory),
     user: `목표: ${goal}`,
     schema: PlannerOutputSchema,
     schemaName: "planner_output",
