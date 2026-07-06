@@ -61,14 +61,14 @@ src/
    ├─ types.ts                 # Zod 스키마 = Agent 통신 계약
    ├─ openai.ts                # callAgent() 공용 관문 + mock
    ├─ orchestrator.ts          # 실행 루프 + 노미 상태
-   └─ agents/{planner,priority,coach,reflection}.ts
+   └─ agents/{planner,priority,coach,reflection,scheduler,eisenhower}.ts
 ```
 
 자세한 내용은 [`CODE_REVIEW.md`](./CODE_REVIEW.md) · [`STATUS_REPORT.md`](./STATUS_REPORT.md) 참고.
 
 ## 👥 팀 NOMIROOM
 
-최려원(PM) · 김태희(PD·FE) · 이창호(Backend) · 한효주
+최려원(PM·FE) · 김태희(PD) · 이창호(FE·Backend)
 
 ---
 🤖 초기 MVP는 [Claude Code](https://claude.com/claude-code)로 스캐폴딩되었습니다.
